@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="hy">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Products</title>
+  <style>
+    body { font-family: sans-serif; margin: 20px; }
+    input, button { padding: 6px 10px; margin: 4px; }
+    table { border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ccc; padding: 6px 10px; }
+  </style>
+</head>
+<body>
+  <h1>Products</h1>
+
+  <form id="form">
+    <input id="name" placeholder="name">
+    <input id="age" placeholder="age" type="number">
+    <button>Ավելացնել</button>
+  </form>
+
+  <table>
+    <thead><tr><th>#</th><th>Անուն</th><th>Տարիք</th></tr></thead>
+    <tbody id="tbody"><tr><td colspan="3">Դատարկ է</td></tr></tbody>
+  </table>
+
+  <script>
+    const API = "http://localhost:3000/products";
+    const form = document.getElementById("form");
+    const tbody = document.getElementById("tbody");
+
+    async function load() {
+      const res = await fetch(API);
+      const data = await res.json();
+      tbody.innerHTML = "";
+      if (!data.length) return tbody.innerHTML = "<tr><td colspan='3'>Դատարկ է</td></tr>";
+      data.forEach((p,i) => {
+        tbody.innerHTML += `<tr><td>${i+1}</td><td>${p.name}</td><td>${p.age}</td></tr>`;
+      });
+    }
+
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const age = +document.getElementById("age").value;
+      await fetch(API, { method:"POST", headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, age}) });
+      form.reset();
+      load();
+    });
+
+    load();
+  </script>
+</body>
+</html>
